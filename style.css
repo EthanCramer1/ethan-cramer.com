@@ -118,10 +118,8 @@ footer {
   * { transition: none !important; animation: none !important; }
 }
 
-article ul { padding-left: 1.2rem; margin: 0 0 1rem; }
-article li { margin: .25rem 0; }
 
-.contact { display: flex; flex-direction: column; margin-top: 2rem; }
+.contact { display: flex; flex-direction: column; }
 .contact label {
   font: 400 1.1rem/1.2 "DM Serif Display", Georgia, serif;
   margin: 1.2rem 0 .4rem;
@@ -150,3 +148,34 @@ article li { margin: .25rem 0; }
 .contact button:hover, .contact button:focus { background: #f22; }
 .contact button:disabled { background: #555; cursor: wait; }
 .status { min-height: 1.6em; margin: 1rem 0 0; color: #ccc; font-style: italic; }
+
+.books { border-top: 1px solid #333; }
+.book { border-bottom: 1px solid #333; }
+.book summary {
+  list-style: none;
+  cursor: pointer;
+  padding: .7rem 0 .7rem 1.6rem;
+  position: relative;
+}
+.book summary::-webkit-details-marker { display: none; }
+.book summary::before {
+  content: "\25B8";
+  position: absolute;
+  left: .2rem;
+  color: #777;
+  transition: transform .25s ease, color .25s ease;
+}
+.book[open] summary::before { transform: rotate(90deg); color: #f22; }
+.book summary:hover::before, .book summary:hover .title { color: #f22; }
+.book .title { color: #fff; transition: color .4s ease; }
+.book .author { color: #888; font-size: .9em; }
+.book .author::before { content: "by "; }
+.book-notes {
+  margin: 0 0 1rem 1.6rem;
+  padding: .8rem 1rem;
+  border: 1px solid #444;
+  color: #ccc;
+  font-size: 1.05rem;
+}
+.book-notes p { margin: 0 0 .6rem; }
+.book-notes p:last-child { margin-bottom: 0; }
