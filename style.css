@@ -42,13 +42,13 @@ a:hover, a:focus { color: #f22; }
 
 header { margin-bottom: 3rem; }
 
-h1 {
+.wordmark {
   margin: 0;
   font: 400 clamp(2.6rem, 9vw, 4rem)/1.05 "DM Serif Display", Georgia, serif;
   letter-spacing: -0.01em;
 }
-h1 a { color: #fff; }
-h1 a:hover { color: #f22; }
+.wordmark a { color: #fff; }
+.wordmark a:hover { color: #f22; }
 
 nav {
   display: flex;
@@ -58,25 +58,38 @@ nav {
 }
 nav a {
   font: 400 1.35rem/1.2 "DM Serif Display", Georgia, serif;
-  border-left: 1px solid #fff;
+  border-left: 1px solid #555;
   padding-left: .5rem;
 }
+nav a[aria-current="page"] { color: #fff; border-left-color: #fff; }
 
-h2 {
-  margin: 0 0 .6rem;
-  font: 400 1.6rem/1.2 "DM Serif Display", Georgia, serif;
+h1, h2 {
+  font-family: "DM Serif Display", Georgia, serif;
+  font-weight: 400;
+  line-height: 1.2;
+}
+h1 { font-size: 2rem; margin: 0 0 1rem; }
+h2 { font-size: 1.45rem; margin: 2.2rem 0 .2rem; }
+
+.hidden {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
-.lede { font-style: italic; color: #ccc; margin: 0 0 3rem; }
+main a { color: #ddd; border-bottom: 1px solid #555; }
+main a:hover { color: #f22; border-bottom-color: #f22; }
 
-section { scroll-margin-top: 2rem; }
+.entries { list-style: none; padding: 0; }
+.entries li { margin: .5rem 0; }
 
-dl { margin: 0; }
-dt { margin-top: 1rem; font-weight: 600; }
-dt a { color: #fff; }
-dt a:hover { color: #f22; }
-dd { margin: .1rem 0 0; color: #ccc; }
-.year { font-weight: 400; font-size: .85em; color: #777; margin-left: .4rem; }
+.meta, .byline { color: #888; font-size: .9rem; margin: 0 0 1rem; }
+.byline { font-style: italic; }
+.back { margin-top: 3rem; }
+.back a { border: 0; }
+
+.lede { font-style: italic; color: #ccc; margin: 0 0 1.5rem; }
+
+.year { font-size: .85em; color: #777; margin-left: .4rem; }
 
 .mark {
   text-align: center;
