@@ -117,3 +117,6 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+article ul { padding-left: 1.2rem; margin: 0 0 1rem; }
+article li { margin: .25rem 0; }
