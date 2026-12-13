@@ -187,3 +187,17 @@ footer .icons { display: flex; gap: 1rem; }
 footer .icons a { color: #777; display: block; line-height: 0; }
 footer .icons a:hover, footer .icons a:focus { color: #f22; }
 footer .icons svg { width: 20px; height: 20px; }
+
+.box { border: 1px solid #f2f2f2; padding: 1.5rem; }
+.about {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+.about-text p:first-child { margin-top: 0; }
+.about-photo img { display: block; width: 100%; height: auto; }
+@media (max-width: 600px) {
+  .about { grid-template-columns: 1fr; }
+  .about-photo { order: -1; }
+}
