@@ -179,3 +179,14 @@ footer {
 }
 .book-notes p { margin: 0 0 .6rem; }
 .book-notes p:last-child { margin-bottom: 0; }
+
+.social { display: flex; flex-wrap: wrap; gap: .8rem; margin: 0 0 2rem; }
+main a.button {
+  display: inline-block;
+  padding: .55rem 1.2rem;
+  font: 400 1.2rem/1 "DM Serif Display", Georgia, serif;
+  color: #f2f2f2;
+  border: 1px solid #777;
+  transition: color .4s ease, border-color .4s ease;
+}
+main a.button:hover, main a.button:focus { color: #f22; border-color: #f22; }
