@@ -120,3 +120,33 @@ footer {
 
 article ul { padding-left: 1.2rem; margin: 0 0 1rem; }
 article li { margin: .25rem 0; }
+
+.contact { display: flex; flex-direction: column; margin-top: 2rem; }
+.contact label {
+  font: 400 1.1rem/1.2 "DM Serif Display", Georgia, serif;
+  margin: 1.2rem 0 .4rem;
+}
+.contact .req { font: italic .8rem "Source Serif 4", Georgia, serif; color: #777; }
+.contact input, .contact textarea {
+  font: inherit;
+  color: #f2f2f2;
+  background: #000;
+  border: 1px solid #555;
+  padding: .6rem .7rem;
+  border-radius: 0;
+}
+.contact textarea { resize: vertical; min-height: 10rem; }
+.contact input:focus, .contact textarea:focus { outline: none; border-color: #f22; }
+.contact button {
+  margin-top: 1.8rem;
+  padding: .75rem;
+  font: 400 1.3rem/1 "DM Serif Display", Georgia, serif;
+  color: #000;
+  background: #f2f2f2;
+  border: 0;
+  cursor: pointer;
+  transition: background .4s ease;
+}
+.contact button:hover, .contact button:focus { background: #f22; }
+.contact button:disabled { background: #555; cursor: wait; }
+.status { min-height: 1.6em; margin: 1rem 0 0; color: #ccc; font-style: italic; }
