@@ -5,66 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ethan Cramer</title>
 <meta name="description" content="Ethan Cramer's personal website.">
-<style>
-body {
-  max-width: 38em;
-  margin: 2em auto;
-  padding: 0 1em;
-  font: 16px/1.5 Georgia, "Times New Roman", serif;
-  color: #111;
-  background: #fff;
-}
-h1 { font-size: 1.6em; margin: 0 0 .2em; }
-h2 { font-size: 1.1em; margin: 2em 0 .5em; }
-a { color: #00e; }
-a:visited { color: #551a8b; }
-hr { border: 0; border-top: 1px solid #111; margin: 1.5em 0; }
-ul { padding-left: 1.2em; }
-li { margin: .2em 0; }
-.small { font-size: .85em; color: #555; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<h1>Ethan Cramer</h1>
-<p>[one-line description of what you do]</p>
+<header>
+  <h1><a href="/">Ethan Cramer.</a></h1>
+  <nav>
+    <a href="#about">about.</a>
+    <a href="#projects">projects.</a>
+    <a href="#contact">contact.</a>
+  </nav>
+</header>
 
-<p>
-<a href="#about">about</a> &middot;
-<a href="#projects">projects</a> &middot;
-<a href="#links">links</a> &middot;
-<a href="#contact">contact</a>
-</p>
+<main>
 
-<hr>
+<p class="lede">[One line about what you do.]</p>
 
-<h2 id="about">About</h2>
-<p>[A few sentences about yourself: what you work on, what you're interested in, where you are.]</p>
+<section id="about">
+  <h2>about.</h2>
+  <p>[A few sentences about yourself: what you work on, what you're interested in, where you are.]</p>
+</section>
 
-<h2 id="projects">Projects</h2>
-<ul>
-<li><a href="#">[Project one]</a> &mdash; [one sentence about it]. <span class="small">2026</span></li>
-<li><a href="#">[Project two]</a> &mdash; [one sentence about it]. <span class="small">2025</span></li>
-<li><a href="#">[Project three]</a> &mdash; [one sentence about it]. <span class="small">2024</span></li>
-</ul>
+<p class="mark" aria-hidden="true">&#10045;</p>
 
-<h2 id="links">Links</h2>
-<p>Things I like elsewhere on the web:</p>
-<ul>
-<li><a href="#">[a site you like]</a></li>
-<li><a href="#">[another one]</a></li>
-</ul>
+<section id="projects">
+  <h2>projects.</h2>
+  <dl>
+    <dt><a href="#">[Project one]</a> <span class="year">2026</span></dt>
+    <dd>[One sentence about it.]</dd>
+    <dt><a href="#">[Project two]</a> <span class="year">2025</span></dt>
+    <dd>[One sentence about it.]</dd>
+    <dt><a href="#">[Project three]</a> <span class="year">2024</span></dt>
+    <dd>[One sentence about it.]</dd>
+  </dl>
+</section>
 
-<h2 id="contact">Contact</h2>
-<ul>
-<li>Email: [your email]</li>
-<li><a href="https://github.com/EthanCramer1">GitHub</a></li>
-<li><a href="#">[LinkedIn / other]</a></li>
-</ul>
+<p class="mark" aria-hidden="true">&#10045;</p>
 
-<hr>
+<section id="contact">
+  <h2>contact.</h2>
+  <p>
+    [your email]<br>
+    <a href="https://github.com/EthanCramer1">github</a> &middot;
+    <a href="#">[linkedin / other]</a>
+  </p>
+</section>
 
-<p class="small">Last updated December 2026.</p>
+</main>
+
+<footer>
+  <p>Updated December 2026.</p>
+</footer>
 
 </body>
 </html>
