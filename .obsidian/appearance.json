@@ -1,0 +1,14 @@
+{
+  "accentColor": "#966464",
+  "textFontFamily": "",
+  "baseFontSize": 18,
+  "translucency": false,
+  "cssTheme": "Typewriter",
+  "theme": "moonstone",
+  "nativeMenus": false,
+  "enabledCssSnippets": [],
+  "interfaceFontFamily": "",
+  "showViewHeader": false,
+  "baseFontSizeAction": true,
+  "showRibbon": false
+}

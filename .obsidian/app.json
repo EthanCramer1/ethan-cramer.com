@@ -1,0 +1,18 @@
+{
+  "readableLineLength": true,
+  "showLineNumber": false,
+  "showFrontmatter": false,
+  "pdfExportSettings": {
+    "pageSize": "Letter",
+    "landscape": false,
+    "margin": "0",
+    "downscalePercent": 100
+  },
+  "spellcheck": false,
+  "alwaysUpdateLinks": true,
+  "promptDelete": true,
+  "autoPairBrackets": false,
+  "strictLineBreaks": false,
+  "rightToLeft": false,
+  "showInlineTitle": true
+}
