@@ -1,0 +1,14 @@
+{
+  "name": "ethan-cramer-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build/build.mjs"
+  },
+  "dependencies": {
+    "markdown-it": "^15.0.3",
+    "markdown-it-footnote": "^4.0.0",
+    "markdown-it-mark": "^4.0.0",
+    "yaml": "^2.9.1"
+  }
+}
