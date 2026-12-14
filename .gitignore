@@ -2,3 +2,6 @@ node_modules/
 _site/
 .DS_Store
 .trash/
+# Obsidian's open tabs and panes; they differ on every device and cause merge conflicts
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json

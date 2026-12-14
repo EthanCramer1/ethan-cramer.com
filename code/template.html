@@ -3,39 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ethan Cramer</title>
-<meta name="description" content="Ethan Cramer, writer from the Texas Blackland.">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=6">
+<link rel="stylesheet" href="/style.css?v={{cssVersion}}">
 </head>
 <body>
 
 <header>
   <p class="wordmark"><a href="/">Ethan Cramer</a></p>
   <nav>
-    <a href="/" aria-current="page">about.</a>
-    <a href="/writing.html">writing.</a>
-    <a href="/notes/">notes.</a>
+    <a href="/"{{currentAbout}}>about.</a>
+    <a href="/writing.html"{{currentWriting}}>writing.</a>
+    <a href="/notes/"{{currentNotes}}>notes.</a>
     <a href="/contact.html">contact.</a>
   </nav>
 </header>
 
 <main>
-<h1 class="hidden">About</h1>
-<section class="box about">
-  <picture class="about-photo">
-    <source type="image/webp" srcset="/images/ethan-800.webp 800w, /images/ethan-1400.webp 1400w" sizes="(max-width: 860px) 100vw, 700px">
-    <img src="/images/ethan-800.jpg" srcset="/images/ethan-800.jpg 800w, /images/ethan-1400.jpg 1400w" sizes="(max-width: 860px) 100vw, 700px" width="800" height="760" alt="Ethan Cramer, smiling, sitting in the bed of a pickup truck with trees behind him.">
-  </picture>
-  <p>Ethan Cramer is a writer from the Texas Blackland and an MFA candidate at Warren Wilson College.</p>
-</section>
+{{content}}
 </main>
 
 <footer>
-  <p>Updated December 2026.</p>
+  <p>{{footer}}</p>
   <p class="icons">
     <a href="https://substack.com/@ethancramer" rel="me" aria-label="Substack" title="Substack">
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v2.6H4zM4 7.6h16v2.6H4zM4 12.2h16V21l-8-4.4L4 21z" fill="currentColor"/></svg>
