@@ -195,3 +195,9 @@ footer .icons svg { width: 20px; height: 20px; }
   .box { padding: 1rem 1rem 1.5rem; }
   .about p { margin: 1.2rem .5rem 0; }
 }
+
+@media (max-width: 600px) {
+  body { padding-left: 1.25rem; padding-right: 1.25rem; }
+  nav { flex-wrap: nowrap; gap: 0 clamp(.5rem, 3vw, 1rem); }
+  nav a { font-size: clamp(1rem, 5.2vw, 1.35rem); padding-left: .4rem; white-space: nowrap; }
+}
