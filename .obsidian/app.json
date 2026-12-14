@@ -14,5 +14,8 @@
   "autoPairBrackets": false,
   "strictLineBreaks": false,
   "rightToLeft": false,
-  "showInlineTitle": true
+  "showInlineTitle": true,
+  "userIgnoreFilters": [
+    "code/"
+  ]
 }

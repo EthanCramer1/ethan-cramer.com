@@ -1,12 +1,19 @@
-// Builds the site into _site/.
+// Builds the site into code/_site/.
 //
-// Everything in the repository is copied as is, except that Markdown notes
-// in notes/ (written in Obsidian) become HTML pages at /notes/<slug>.html,
-// and /notes/index.html is generated as a list of all notes.
+// The repository is an Obsidian vault. What is written lives at the top:
+//   about.md     the home page (/), shown beside the photo
+//   writing.md   the writing page (/writing.html)
+//   notes/       each note becomes /notes/<slug>.html, and /notes/ lists them
+// Everything else lives in code/: this script, the page template, and site/,
+// which is copied to the site as is (stylesheet, fonts, images, contact page).
 //
 // Obsidian syntax handled: [[wikilinks]], [[note|alias]], [[note#heading]],
 // ![[image.png]] embeds, %%comments%%, ==highlights==, footnotes, callouts
 // (> [!type] title), with "-" or "+" making a callout a dropdown.
+//
+// A dropdown with nothing inside and a [[link]] in its title is filled with the
+// linked note, e.g. the reading list's "> [!book]- *[[Hollow]]* by Brian Catling".
+// Notes shown this way are left off the /notes/ list (their own page still exists).
 //
 // Note properties (YAML at the top of a note), all optional:
 //   title: shown title (defaults to the file name)
@@ -18,19 +25,21 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import MarkdownIt from "markdown-it";
 import footnote from "markdown-it-footnote";
 import mark from "markdown-it-mark";
 import YAML from "yaml";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const OUT = path.join(ROOT, "_site");
+const CODE = path.dirname(new URL(import.meta.url).pathname);
+const ROOT = path.resolve(CODE, "..");
+const SITE = path.join(CODE, "site");
+const OUT = path.join(CODE, "_site");
 const NOTES = path.join(ROOT, "notes");
-const SKIP = new Set([".git", ".github", ".obsidian", ".trash", "build", "node_modules", "_site",
-  "package.json", "package-lock.json", ".gitignore", "README.md"]);
 
-const template = fs.readFileSync(path.join(ROOT, "build/template.html"), "utf8");
-const cssVersion = (fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/style\.css\?v=(\w+)/) || [, "1"])[1];
+const template = fs.readFileSync(path.join(CODE, "template.html"), "utf8");
+// The stylesheet's ?v= changes whenever style.css does, so browsers never keep an old copy.
+const cssVersion = createHash("sha1").update(fs.readFileSync(path.join(SITE, "style.css"))).digest("hex").slice(0, 8);
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
   "September", "October", "November", "December"];
@@ -72,21 +81,20 @@ function toDate(v) {
 const shortDate = (d) => `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 const longDate = (d) => `${LONG_MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
 
-function page({ title, description, content, footer }) {
+function page({ title, description, content, footer, current }) {
   const values = { title: esc(title), description: esc(description), content, footer, cssVersion };
+  for (const tab of ["About", "Writing", "Notes"]) values["current" + tab] = current === tab ? ' aria-current="page"' : "";
   return template.replace(/\{\{(\w+)\}\}/g, (_, k) => values[k] ?? "");
 }
 
 // ---------- read notes ----------
 
 const allFiles = fs.existsSync(NOTES) ? walk(NOTES) : [];
-const attachments = new Map(); // lowercased file name -> site URL
-for (const f of allFiles) {
-  if (!f.endsWith(".md")) {
-    const url = "/" + path.relative(ROOT, f).split(path.sep).map(encodeURIComponent).join("/");
-    attachments.set(path.basename(f).toLowerCase(), url);
-  }
-}
+const siteFiles = walk(SITE);
+const attachments = new Map(); // lowercased file name -> site URL, so [[story.png]] works anywhere
+const urlOf = (base, f) => "/" + path.relative(base, f).split(path.sep).map(encodeURIComponent).join("/");
+for (const f of siteFiles) if (!f.endsWith(".html")) attachments.set(path.basename(f).toLowerCase(), urlOf(SITE, f));
+for (const f of allFiles) if (!f.endsWith(".md")) attachments.set(path.basename(f).toLowerCase(), urlOf(ROOT, f));
 
 const notes = [];
 for (const file of allFiles.filter((f) => f.endsWith(".md"))) {
@@ -226,7 +234,15 @@ md.core.ruler.after("block", "callouts", (state) => {
     const kind = esc(type.toLowerCase());
     const open = new state.Token("html_block", "", 0);
     const end = new state.Token("html_block", "", 0);
-    if (fold) {
+    // An empty dropdown whose title links to a note shows that note inside it.
+    const link = rawTitle.match(/\[\[([^\]|#]+)/);
+    const linked = fold && close === i + 1 && link ? findNote(link[1]) : null;
+    if (linked && linked !== state.env.note) {
+      linked.embedded = true;
+      const summary = title.replace(/<a\b[^>]*>([\s\S]*?)<\/a>/g, "$1"); // clicking the title opens the dropdown
+      open.content = `<details class="callout fold callout-${kind}"${fold === "+" ? " open" : ""}><summary>${summary}</summary><div class="callout-body">\n${noteHtml(linked)}`;
+      end.content = `</div></details>\n`;
+    } else if (fold) {
       open.content = `<details class="callout fold callout-${kind}"${fold === "+" ? " open" : ""}><summary>${title}</summary><div class="callout-body">\n`;
       end.content = `</div></details>\n`;
     } else {
@@ -246,18 +262,63 @@ function renderNote(n) {
   return md.render(src, { note: n });
 }
 
+function noteHtml(n) {
+  if (n.html === undefined) { n.html = ""; n.html = renderNote(n); } // "" first guards against loops
+  return n.html;
+}
+
+// A top-level page (about.md, writing.md) read the same way as a note.
+function readPage(name) {
+  const file = path.join(ROOT, name);
+  let body = fs.existsSync(file) ? fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "") : "";
+  const fm = body.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+  if (fm) body = body.slice(fm[0].length);
+  const n = { file, name: path.basename(name, ".md"), title: "", body, links: new Set() };
+  return { html: renderNote(n), date: fs.existsSync(file) ? gitDate(file) : new Date() };
+}
+
 // ---------- write the site ----------
 
 fs.rmSync(OUT, { recursive: true, force: true });
-for (const f of walk(ROOT).filter((f) => !SKIP.has(path.relative(ROOT, f).split(path.sep)[0]))) {
-  const rel = path.relative(ROOT, f);
-  if (rel.startsWith("notes" + path.sep) && (f.endsWith(".md") || f.endsWith(".html"))) continue;
+const copy = (base, f, rel = path.relative(base, f)) => {
   fs.mkdirSync(path.join(OUT, path.dirname(rel)), { recursive: true });
-  fs.copyFileSync(f, path.join(OUT, rel));
-}
+  if (f.endsWith(".html")) {
+    const html = fs.readFileSync(f, "utf8").replace(/style\.css\?v=\w+/g, `style.css?v=${cssVersion}`);
+    fs.writeFileSync(path.join(OUT, rel), html);
+  } else fs.copyFileSync(f, path.join(OUT, rel));
+};
+for (const f of siteFiles) copy(SITE, f);
+for (const f of allFiles) if (!f.endsWith(".md") && !f.endsWith(".html")) copy(ROOT, f); // images in notes/
 fs.mkdirSync(path.join(OUT, "notes"), { recursive: true });
 
-for (const n of notes) n.html = renderNote(n);
+const monthYear = (d) => `${LONG_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+
+const about = readPage("about.md");
+fs.writeFileSync(path.join(OUT, "index.html"), page({
+  title: "Ethan Cramer",
+  description: "Ethan Cramer, writer from the Texas Blackland.",
+  current: "About",
+  content: `<h1 class="hidden">About</h1>
+<section class="box about">
+  <picture class="about-photo">
+    <source type="image/webp" srcset="/images/ethan-800.webp 800w, /images/ethan-1400.webp 1400w" sizes="(max-width: 860px) 100vw, 700px">
+    <img src="/images/ethan-800.jpg" srcset="/images/ethan-800.jpg 800w, /images/ethan-1400.jpg 1400w" sizes="(max-width: 860px) 100vw, 700px" width="800" height="760" alt="Ethan Cramer, smiling, sitting in the bed of a pickup truck with trees behind him.">
+  </picture>
+  ${about.html.trim()}
+</section>`,
+  footer: `Updated ${monthYear(about.date)}.`,
+}));
+
+const writing = readPage("writing.md");
+fs.writeFileSync(path.join(OUT, "writing.html"), page({
+  title: "Writing — Ethan Cramer",
+  description: "Ethan Cramer, writer.",
+  current: "Writing",
+  content: `<h1>writing.</h1>\n${writing.html.replace(/<ul>/g, '<ul class="entries">').trim()}`,
+  footer: `Updated ${monthYear(writing.date)}.`,
+}));
+
+for (const n of notes) noteHtml(n);
 
 const slugs = new Map();
 for (const n of notes) {
@@ -277,18 +338,20 @@ ${backlinks.map((b) => `  <li><a class="wikilink" href="/notes/${b.slug}.html">$
 </article>`;
   const description = n.props.description ? String(n.props.description) : `${n.title}, a note by Ethan Cramer.`;
   fs.writeFileSync(path.join(OUT, "notes", n.slug + ".html"),
-    page({ title: `${n.title} — Ethan Cramer`, description, content, footer: `Updated ${longDate(n.date)}.` }));
+    page({ title: `${n.title} — Ethan Cramer`, description, content, current: "Notes", footer: `Updated ${longDate(n.date)}.` }));
 }
 
-const sorted = [...notes].sort((a, b) => (b.pinned - a.pinned) || (b.date - a.date) || a.title.localeCompare(b.title));
-const latest = notes.reduce((d, n) => (n.date > d ? n.date : d), new Date(0));
+const listed = notes.filter((n) => !n.embedded);
+const sorted = [...listed].sort((a, b) => (b.pinned - a.pinned) || (b.date - a.date) || a.title.localeCompare(b.title));
+const latest = listed.reduce((d, n) => (n.date > d ? n.date : d), new Date(0));
 const list = sorted.map((n) =>
   `  <li><a href="/notes/${n.slug}.html">${esc(n.title)}</a> <span class="year">${n.pinned ? "pinned" : shortDate(n.date)}</span></li>`).join("\n");
 fs.writeFileSync(path.join(OUT, "notes", "index.html"), page({
   title: "Notes — Ethan Cramer",
   description: "Notes by Ethan Cramer.",
+  current: "Notes",
   content: `<h1>notes.</h1>\n<ul class="entries">\n${list}\n</ul>`,
-  footer: notes.length ? `Updated ${longDate(latest)}.` : "",
+  footer: listed.length ? `Updated ${longDate(latest)}.` : "",
 }));
 
-console.log(`Built ${notes.length} note${notes.length === 1 ? "" : "s"} into _site/`);
+console.log(`Built ${notes.length} note${notes.length === 1 ? "" : "s"} into code/_site/`);
