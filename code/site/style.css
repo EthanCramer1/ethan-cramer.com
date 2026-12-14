@@ -57,11 +57,13 @@ nav {
   margin-top: 1rem;
 }
 nav a {
-  font: 400 1.35rem/1.2 "DM Serif Display", Georgia, serif;
-  border-left: 1px solid #555;
-  padding-left: .5rem;
+  font: 400 1.05rem/1.2 "Source Serif 4", Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid transparent;
 }
-nav a[aria-current="page"] { color: #fff; border-left-color: #fff; }
+nav a[aria-current="page"] { color: #fff; border-bottom-color: #f22; }
 
 h1, h2 {
   font-family: "DM Serif Display", Georgia, serif;
@@ -197,6 +199,7 @@ pre code { background: none; padding: 0; }
 
 footer { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 footer p { margin: 0; }
+footer .updated:not(:empty)::before { content: "\00b7"; margin: 0 .6em; }
 footer .icons { display: flex; gap: 1rem; }
 footer .icons a { color: #777; display: block; line-height: 0; }
 footer .icons a:hover, footer .icons a:focus { color: #f22; }
@@ -213,7 +216,9 @@ footer .icons svg { width: 20px; height: 20px; }
 @media (max-width: 600px) {
   body { padding-left: 1.25rem; padding-right: 1.25rem; }
   nav { flex-wrap: nowrap; gap: 0 clamp(.5rem, 3vw, 1rem); }
-  nav a { font-size: clamp(1rem, 5.2vw, 1.35rem); padding-left: .4rem; white-space: nowrap; }
+  nav a { font-size: clamp(.8rem, 3.9vw, 1.05rem); letter-spacing: .1em; white-space: nowrap; }
+  footer .updated { display: block; }
+  footer .updated::before { display: none; }
 }
 
 /* On computer screens, keep the whole page, footer included, in one screenful. */

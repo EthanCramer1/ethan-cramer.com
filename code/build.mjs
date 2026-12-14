@@ -311,10 +311,10 @@ fs.writeFileSync(path.join(OUT, "index.html"), page({
 
 const writing = readPage("writing.md");
 fs.writeFileSync(path.join(OUT, "writing.html"), page({
-  title: "Writing — Ethan Cramer",
+  title: "Ethan Cramer — Writing",
   description: "Ethan Cramer, writer.",
   current: "Writing",
-  content: `<h1>writing.</h1>\n${writing.html.replace(/<ul>/g, '<ul class="entries">').trim()}`,
+  content: `<h1>Writing</h1>\n${writing.html.replace(/<ul>/g, '<ul class="entries">').trim()}`,
   footer: `Updated ${monthYear(writing.date)}.`,
 }));
 
@@ -329,16 +329,16 @@ for (const n of notes) {
 <h1>${esc(n.title)}</h1>
 ${n.html}${backlinks.length ? `
 <section class="backlinks">
-<h2>linked from.</h2>
+<h2>Linked from</h2>
 <ul class="entries">
 ${backlinks.map((b) => `  <li><a class="wikilink" href="/notes/${b.slug}.html">${esc(b.title)}</a></li>`).join("\n")}
 </ul>
 </section>` : ""}
-<p class="back"><a href="/notes/">&larr; notes.</a></p>
+<p class="back"><a href="/notes/">&larr; Notes</a></p>
 </article>`;
   const description = n.props.description ? String(n.props.description) : `${n.title}, a note by Ethan Cramer.`;
   fs.writeFileSync(path.join(OUT, "notes", n.slug + ".html"),
-    page({ title: `${n.title} — Ethan Cramer`, description, content, current: "Notes", footer: `Updated ${longDate(n.date)}.` }));
+    page({ title: `Ethan Cramer — ${n.title}`, description, content, current: "Notes", footer: `Updated ${longDate(n.date)}.` }));
 }
 
 const listed = notes.filter((n) => !n.embedded);
@@ -347,10 +347,10 @@ const latest = listed.reduce((d, n) => (n.date > d ? n.date : d), new Date(0));
 const list = sorted.map((n) =>
   `  <li><a href="/notes/${n.slug}.html">${esc(n.title)}</a> <span class="year">${n.pinned ? "pinned" : shortDate(n.date)}</span></li>`).join("\n");
 fs.writeFileSync(path.join(OUT, "notes", "index.html"), page({
-  title: "Notes — Ethan Cramer",
+  title: "Ethan Cramer — Notes",
   description: "Notes by Ethan Cramer.",
   current: "Notes",
-  content: `<h1>notes.</h1>\n<ul class="entries">\n${list}\n</ul>`,
+  content: `<h1>Notes</h1>\n<ul class="entries">\n${list}\n</ul>`,
   footer: listed.length ? `Updated ${longDate(latest)}.` : "",
 }));
 
