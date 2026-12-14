@@ -215,3 +215,17 @@ footer .icons svg { width: 20px; height: 20px; }
   nav { flex-wrap: nowrap; gap: 0 clamp(.5rem, 3vw, 1rem); }
   nav a { font-size: clamp(1rem, 5.2vw, 1.35rem); padding-left: .4rem; white-space: nowrap; }
 }
+
+/* On computer screens, keep the whole page, footer included, in one screenful. */
+@media (min-width: 641px) {
+  body { padding-top: 2.5rem; padding-bottom: 1.5rem; }
+  header { margin-bottom: 2rem; }
+  footer { margin-top: 2rem; }
+  .box { padding: 2rem 4rem; }
+  .about-photo img { width: auto; max-width: 100%; max-height: max(16rem, 100vh - 26rem); margin: 0 auto; }
+  .about p { margin-top: 1.4rem; }
+  .contact label { margin-top: .9rem; }
+  .contact textarea { height: clamp(6rem, 100vh - 47rem, 14rem); min-height: 6rem; }
+  .contact button { margin-top: 1.3rem; }
+  .status { margin-top: .5rem; }
+}
