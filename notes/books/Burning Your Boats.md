@@ -1,1 +1,1 @@
-[Notes and thoughts.]
+My second time through Angela Carter's collected stories (though I always jump around -- like Borges, her writing is too rich for me to go straight through). I'm reading this time for an MFA bookshop with Tim Horvath at Warren Wilson and found myself much less interested in the fairy tales than usual (maybe because I've read them so many times now) and much more interested in the historical portraits -- Poe and Lizzie Borden and even Carter herself in "The Quilt Maker." Her prose always does something wild to my ear.

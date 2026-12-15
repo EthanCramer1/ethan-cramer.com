@@ -1,1 +1,1 @@
-- [[story.png|A story]]
+- [[story.png|A published story]]

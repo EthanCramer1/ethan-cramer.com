@@ -1,1 +1,1 @@
-finishing up now with a mix of thoughts - some wildly creative ideas and descriptions, characters feel a bit flat.
+Ultimately felt like a vehicle for a series of striking (and very compelling) images without any real sense of narrative or character to give them meaning. Even if the ultimate meaninglessness of things is a core theme of the book, I'm not sure it made for a satisfying read. The first hundred pages or so made for such a fantastically interesting setup, I was a little disappointed it never developed into much.
