@@ -41,8 +41,6 @@ const template = fs.readFileSync(path.join(CODE, "template.html"), "utf8");
 // The stylesheet's ?v= changes whenever style.css does, so browsers never keep an old copy.
 const cssVersion = createHash("sha1").update(fs.readFileSync(path.join(SITE, "style.css"))).digest("hex").slice(0, 8);
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
-  "September", "October", "November", "December"];
 
 // ---------- helpers ----------
 
@@ -79,10 +77,9 @@ function toDate(v) {
 }
 
 const shortDate = (d) => `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-const longDate = (d) => `${LONG_MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
 
-function page({ title, description, content, footer, current }) {
-  const values = { title: esc(title), description: esc(description), content, footer, cssVersion };
+function page({ title, description, content, current }) {
+  const values = { title: esc(title), description: esc(description), content, cssVersion };
   for (const tab of ["About", "Writing", "Notes"]) values["current" + tab] = current === tab ? ' aria-current="page"' : "";
   return template.replace(/\{\{(\w+)\}\}/g, (_, k) => values[k] ?? "");
 }
@@ -274,7 +271,7 @@ function readPage(name) {
   const fm = body.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
   if (fm) body = body.slice(fm[0].length);
   const n = { file, name: path.basename(name, ".md"), title: "", body, links: new Set() };
-  return { html: renderNote(n), date: fs.existsSync(file) ? gitDate(file) : new Date() };
+  return { html: renderNote(n) };
 }
 
 // ---------- write the site ----------
@@ -291,8 +288,6 @@ for (const f of siteFiles) copy(SITE, f);
 for (const f of allFiles) if (!f.endsWith(".md") && !f.endsWith(".html")) copy(ROOT, f); // images in notes/
 fs.mkdirSync(path.join(OUT, "notes"), { recursive: true });
 
-const monthYear = (d) => `${LONG_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
-
 const about = readPage("about.md");
 fs.writeFileSync(path.join(OUT, "index.html"), page({
   title: "Ethan Cramer",
@@ -306,16 +301,14 @@ fs.writeFileSync(path.join(OUT, "index.html"), page({
   </picture>
   ${about.html.trim()}
 </section>`,
-  footer: `Updated ${monthYear(about.date)}.`,
 }));
 
 const writing = readPage("writing.md");
 fs.writeFileSync(path.join(OUT, "writing.html"), page({
-  title: "Writing — Ethan Cramer",
+  title: "Ethan Cramer — Writing",
   description: "Ethan Cramer, writer.",
   current: "Writing",
-  content: `<h1>writing.</h1>\n${writing.html.replace(/<ul>/g, '<ul class="entries">').trim()}`,
-  footer: `Updated ${monthYear(writing.date)}.`,
+  content: `<h1 class="hidden">Writing</h1>\n${writing.html.replace(/<ul>/g, '<ul class="entries">').trim()}`,
 }));
 
 for (const n of notes) noteHtml(n);
@@ -329,29 +322,27 @@ for (const n of notes) {
 <h1>${esc(n.title)}</h1>
 ${n.html}${backlinks.length ? `
 <section class="backlinks">
-<h2>linked from.</h2>
+<h2>Linked from</h2>
 <ul class="entries">
 ${backlinks.map((b) => `  <li><a class="wikilink" href="/notes/${b.slug}.html">${esc(b.title)}</a></li>`).join("\n")}
 </ul>
 </section>` : ""}
-<p class="back"><a href="/notes/">&larr; notes.</a></p>
+<p class="back"><a href="/notes/">&larr; Notes</a></p>
 </article>`;
   const description = n.props.description ? String(n.props.description) : `${n.title}, a note by Ethan Cramer.`;
   fs.writeFileSync(path.join(OUT, "notes", n.slug + ".html"),
-    page({ title: `${n.title} — Ethan Cramer`, description, content, current: "Notes", footer: `Updated ${longDate(n.date)}.` }));
+    page({ title: `Ethan Cramer — ${n.title}`, description, content, current: "Notes" }));
 }
 
 const listed = notes.filter((n) => !n.embedded);
 const sorted = [...listed].sort((a, b) => (b.pinned - a.pinned) || (b.date - a.date) || a.title.localeCompare(b.title));
-const latest = listed.reduce((d, n) => (n.date > d ? n.date : d), new Date(0));
 const list = sorted.map((n) =>
   `  <li><a href="/notes/${n.slug}.html">${esc(n.title)}</a> <span class="year">${n.pinned ? "pinned" : shortDate(n.date)}</span></li>`).join("\n");
 fs.writeFileSync(path.join(OUT, "notes", "index.html"), page({
-  title: "Notes — Ethan Cramer",
+  title: "Ethan Cramer — Notes",
   description: "Notes by Ethan Cramer.",
   current: "Notes",
-  content: `<h1>notes.</h1>\n<ul class="entries">\n${list}\n</ul>`,
-  footer: listed.length ? `Updated ${longDate(latest)}.` : "",
+  content: `<h1 class="hidden">Notes</h1>\n<ul class="entries">\n${list}\n</ul>`,
 }));
 
 console.log(`Built ${notes.length} note${notes.length === 1 ? "" : "s"} into code/_site/`);
